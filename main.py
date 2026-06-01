@@ -1,14 +1,12 @@
-import subprocess
+from Evtx.Evtx import Evtx
+import xml.etree.ElementTree as ET
+import json
 
-print("Print your pcap file path")
-file_name = input()
+#
+with Evtx('evtx.evtx') as evtx:
+    events = []
+    for record in evtx.records():
+        events.append(record.xml()) 
 
-directory = "C:/zeek/Zeek-VirusTotal-Automation"
-
-subprocess.run([
-    "docker", "run", 
-    "-v", f"{file_name}:/pcap/input.pcap:ro",
-    "-v", f"{directory}:/output",
-    "zeek/zeek:latest",
-    "zeek", "-r", "/pcap/input.pcap"
-])
+with open('events.json', 'w', encoding='utf-8') as f:
+    json.dump(events, f, indent=2, ensure_ascii=False)
