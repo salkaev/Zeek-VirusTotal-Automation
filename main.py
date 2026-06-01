@@ -2,6 +2,11 @@ from Evtx.Evtx import Evtx
 import xml.etree.ElementTree as ET
 import json
 import re
+import requests
+import time
+import vt
+
+API_KEY = "41497881f9aca9e6b0d108e21ec421f72d2473125d47063b65c2e9d8a68bc9a9"
 
 #Converting evtx to json
 with Evtx('evtx.evtx') as evtx:
@@ -15,11 +20,27 @@ with open('events.json', 'w', encoding='utf-8') as f:
 with open('events.json', 'r', encoding='utf-8') as f:
     events = json.load(f)
     for x in events:
+        print(x)
         match = re.search(r'<EventID Qualifiers="">(\S+)</EventID>', x)
         event_id = match.group(1)
+        if event_id == "1":
+            match = re.search(r'<Data Name="Image">(\S+)</Data>', x)
+            name = match.group(1)
         #Search for SHA256
         if event_id == '1':
             match = re.search(r"<Data Name=\"Hashes\">SHA256=(\S+)</Data>", x)
             SHA256_hashe = match.group(1)
-            print(SHA256_hashe)
-            break
+            client = vt.Client(API_KEY)
+            file = client.get_object(f"/files/{SHA256_hashe}")
+            analysis = file.last_analysis_stats
+            print(f"name:{name} SHA256:{SHA256_hashe}")
+            for x,y in analysis.items():
+                print(x.title(),":",y)
+                client.close()
+            if analysis["Malicious"] != "0":
+                print("Suspicious file detected!")
+            z = ""
+            input("Press Y to continue: ")
+            while z != 'y' or 'Y':
+                z = input()
+            time.sleep(20)
