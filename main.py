@@ -2,11 +2,29 @@ from Evtx.Evtx import Evtx
 import xml.etree.ElementTree as ET
 import json
 import re
+import keyring
 import requests
 import time
 import vt
 
-API_KEY = "41497881f9aca9e6b0d108e21ec421f72d2473125d47063b65c2e9d8a68bc9a9"
+def get_api_key():
+    SERVICE_NAME = "Log-Parser-Toolkit"
+    KEY_NAME = "virustotal_api_key"
+
+    api_key = keyring.get_password(SERVICE_NAME, KEY_NAME)
+
+    if api_key is None:
+        print("Enter your VirusTotal API key:")
+        api_key = input().strip()
+
+        keyring.set_password(SERVICE_NAME, KEY_NAME, api_key)
+        print("Key saved! You won't need to enter it next time.")
+    else:
+        print("Key loaded from storage")
+
+    return api_key
+
+API_KEY=get_api_key()
 
 #Converting evtx to json
 with Evtx('evtx.evtx') as evtx:
